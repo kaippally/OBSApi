@@ -1,0 +1,18 @@
+{
+  "name": "obs-api",
+  "version": "1.0.0",
+  "description": "REST-to-WebSocket relay API for OBS Studio control (obs-websocket v5), Swagger-documented",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "obs-websocket-js": "^5.0.6",
+    "dotenv": "^16.3.1",
+    "swagger-ui-express": "^5.0.0",
+    "swagger-jsdoc": "^6.2.8"
+  }
+}

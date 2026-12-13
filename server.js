@@ -1214,6 +1214,35 @@ app.post('/api/obs/input-settings', async (req, res) => {
 
 /**
  * @swagger
+ * /api/obs/profile:
+ *   get:
+ *     summary: The current profile and every profile ({currentProfileName, profiles})
+ *   post:
+ *     summary: Switch to a profile ({profileName}). OBS refuses while streaming or recording.
+ */
+app.get('/api/obs/profile', async (req, res) => {
+  if (!requireObs(res)) return;
+  try {
+    res.json({ success: true, ...(await obs.call('GetProfileList')) });
+  } catch (e) {
+    res.status(500).json({ success: false, error: e.message });
+  }
+});
+app.post('/api/obs/profile', async (req, res) => {
+  const { profileName } = req.body || {};
+  if (!profileName) return res.status(400).json({ success: false, error: 'profileName required' });
+  if (!requireObs(res)) return;
+  try {
+    const { currentProfileName } = await obs.call('GetProfileList');
+    if (currentProfileName !== profileName) await obs.call('SetCurrentProfile', { profileName });
+    res.json({ success: true, profileName, changed: currentProfileName !== profileName });
+  } catch (e) {
+    res.status(500).json({ success: false, error: e.message });
+  }
+});
+
+/**
+ * @swagger
  * /api/obs/input/interact:
  *   post:
  *     summary: Open an input's interact dialog (used to nudge browser-source playback)
